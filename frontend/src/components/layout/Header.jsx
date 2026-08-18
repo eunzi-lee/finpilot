@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router'
+import useSettings from '../../hooks/useSettings'
 
 const pageTitles = {
     '/dashboard': '대시보드',
@@ -11,15 +12,29 @@ const pageTitles = {
 function Header({ onMenuClick }) {
     const location = useLocation()
 
-    const currentTitle =
-        pageTitles[location.pathname] || 'FinPilot'
+    const { settings } = useSettings()
 
-    const currentDate = new Intl.DateTimeFormat('ko-KR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        weekday: 'short',
-    }).format(new Date())
+    const currentTitle =
+        pageTitles[location.pathname] ||
+        'FinPilot'
+
+    const currentDate =
+        new Intl.DateTimeFormat(
+            'ko-KR',
+            {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'short',
+            },
+        ).format(new Date())
+
+    const displayName =
+        settings.name?.trim() ||
+        '사용자'
+
+    const profileInitial =
+        displayName.charAt(0)
 
     return (
         <header className="dashboard-topbar">
@@ -38,19 +53,43 @@ function Header({ onMenuClick }) {
                         FINPILOT
                     </span>
 
-                    <h2>{currentTitle}</h2>
+                    <h2>
+                        {currentTitle}
+                    </h2>
                 </div>
             </div>
 
             <div className="topbar-right">
-                <span className="topbar-date">{currentDate}</span>
+                <span className="topbar-date">
+                    {currentDate}
+                </span>
 
                 <div className="profile-area">
-                    <div className="profile-avatar">은</div>
+                    <div className="profile-avatar">
+                        {settings.profileImage ? (
+                            <img
+                                src={
+                                    settings.profileImage
+                                }
+                                alt={`${displayName} 프로필`}
+                            />
+                        ) : (
+                            <span>
+                                {
+                                    profileInitial
+                                }
+                            </span>
+                        )}
+                    </div>
 
                     <div className="profile-information">
-                        <strong>이은지</strong>
-                        <span>FinPilot 사용자</span>
+                        <strong>
+                            {displayName}
+                        </strong>
+
+                        <span>
+                            FinPilot 사용자
+                        </span>
                     </div>
                 </div>
             </div>

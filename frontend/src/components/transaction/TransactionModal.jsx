@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react'
 import transactionCategories from '../../data/transactionCategories'
 import useTransactions from '../../hooks/useTransactions'
 
+// 금액에 천 단위 쉼표 추가
+function formatAmount(value) {
+    return String(value ?? '').replace(
+        /\B(?=(\d{3})+(?!\d))/g,
+        ',',
+    )
+}
+
 function getToday() {
     const today = new Date()
     const timezoneOffset = today.getTimezoneOffset() * 60000
@@ -109,6 +117,18 @@ function TransactionModal({
         }))
     }
 
+    // 금액 입력 시 숫자만 저장
+    const handleAmountChange = (event) => {
+        const value = event.target.value
+            .replace(/[^0-9]/g, '')
+            .replace(/^0+(?=\d)/, '')
+
+        setFormData((previousData) => ({
+            ...previousData,
+            amount: value,
+        }))
+    }
+
     const handleTypeChange = (type) => {
         setFormData((previousData) => ({
             ...previousData,
@@ -124,6 +144,11 @@ function TransactionModal({
 
         if (!Number.isFinite(amount) || amount <= 0) {
             alert('금액을 1원 이상 입력해주세요.')
+            return
+        }
+
+        if (!Number.isSafeInteger(amount)) {
+            alert('올바른 범위의 정수 금액을 입력해주세요.')
             return
         }
 
@@ -237,12 +262,11 @@ function TransactionModal({
 
                         <div className="amount-input-wrapper">
                             <input
-                                type="number"
+                                type="text"
+                                inputMode="numeric"
                                 name="amount"
-                                min="1"
-                                step="1"
-                                value={formData.amount}
-                                onChange={handleInputChange}
+                                value={formatAmount(formData.amount)}
+                                onChange={handleAmountChange}
                                 placeholder="금액을 입력해주세요"
                                 autoFocus
                                 required

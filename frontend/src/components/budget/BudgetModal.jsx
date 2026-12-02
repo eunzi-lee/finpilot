@@ -3,6 +3,14 @@ import transactionCategories from '../../data/transactionCategories'
 import useBudgets from '../../hooks/useBudgets'
 import useTransactions from '../../hooks/useTransactions'
 
+// 금액에 천 단위 쉼표 추가
+function formatAmount(value) {
+    return String(value ?? '').replace(
+        /\B(?=(\d{3})+(?!\d))/g,
+        ',',
+    )
+}
+
 function createInitialForm() {
     return {
         category: transactionCategories.expense[0],
@@ -117,6 +125,18 @@ function BudgetModal({
         }))
     }
 
+    // 금액 입력 시 숫자만 저장
+    const handleAmountChange = (event) => {
+        const value = event.target.value
+            .replace(/[^0-9]/g, '')
+            .replace(/^0+(?=\d)/, '')
+
+        setFormData((previousData) => ({
+            ...previousData,
+            amount: value,
+        }))
+    }
+
     const handleSubmit = (event) => {
         event.preventDefault()
 
@@ -124,6 +144,11 @@ function BudgetModal({
 
         if (!Number.isFinite(amount) || amount <= 0) {
             alert('예산 금액을 1원 이상 입력해주세요.')
+            return
+        }
+
+        if (!Number.isSafeInteger(amount)) {
+            alert('올바른 범위의 정수 금액을 입력해주세요.')
             return
         }
 
@@ -232,12 +257,11 @@ function BudgetModal({
 
                         <div className="amount-input-wrapper">
                             <input
-                                type="number"
+                                type="text"
+                                inputMode="numeric"
                                 name="amount"
-                                min="1"
-                                step="1"
-                                value={formData.amount}
-                                onChange={handleInputChange}
+                                value={formatAmount(formData.amount)}
+                                onChange={handleAmountChange}
                                 placeholder="예산 금액을 입력해주세요"
                                 autoFocus
                                 required
